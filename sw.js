@@ -1,0 +1,5 @@
+const V='fd-trial-v1';
+const FILES=['./','index.html','style.css?v=1','data.js?v=1','engine.js?v=1','snd.js?v=1','app.js?v=1','manifest.webmanifest','a/icon_192.png','a/icon_512.png','a/art/tarot.png','a/art/astro.png','a/art/yijing.png','a/art/dream.png','a/art/slip.png'].concat(['fox','cat','rabbit','raccoon','wolf'].flatMap(p=>['a/pets/'+p+'_idle.png','a/pets/'+p+'_happy.png'])).concat(['fox_0','cat_0','rabbit_0','raccoon_0','wolf_0','frostfox_0'].map(h=>'a/heads/'+h+'.png'));
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:false}).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(e.request,cp));return res;}).catch(()=>caches.match('index.html'))));});
